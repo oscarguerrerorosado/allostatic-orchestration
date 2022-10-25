@@ -23,7 +23,7 @@ This repository includes the source code for the publication (still in submissio
 - [ ] [allostractor_StaticEnv.py](https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/blob/main/allostractor_StaticEnv.py). Simulation script for study 1: Open field test.
 - [ ] [allostractor_DynamicEnv.py](https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/blob/main/allostractor_DynamicEnv.py). Simulation script for study 2: Dynamic environment.
 - [ ] [allostractor_DynamicEnv_Inh.py](https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/blob/main/allostractor_DynamicEnv_Inh.py). Simulation script for study 3: Criticality-driven decision-reset.
-- [ ] [q-var.py] (https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/blob/main/q-var.py) script used to perform a parameter search in the attractor model.
+- [ ] [q-var.py](https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/blob/main/q-var.py) script used to perform a parameter search in the attractor model.
 
 In the [analisys/](https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/tree/main/analysis) folder, you can find the analysis scripts used to report the results in our publication.
 
@@ -32,9 +32,11 @@ Additionally, the folder [Sanchez Fibla et al. (2010) replication/](https://gitl
 
 ## Getting started
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+To run the experiments you only need to update the csv_namefile variable found in each simulation scripts. Define here the location where you would like to store the generated data. Be aware that analysis scripts need also to be updated with the location where you are storing the data.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Moreover, the bool variables plotting and Group_simulations in the simulation scripts will allow you to turn on/off the realtime visualizations and/or perform either single or several experiments.
+
+
 
 ## Add your files
 

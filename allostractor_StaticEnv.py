@@ -6,7 +6,7 @@ import random
 import math
 import csv
 
-plots = False
+plotting = False
 Group_simulations=False
 episodes = 35000
 num_simulations=50
@@ -46,7 +46,7 @@ TFsecurity_list = []
 Iaro_attractor_list = []
 Isec_attractor_list = []
 
-if plots == True:
+if plotting == True:
     plt.ion()
     plt.style.use('seaborn')
     fig1, ax1 = plt.subplots(1, 2,figsize=(8,4))
@@ -455,7 +455,7 @@ class Allostasis_2010():
             self.attractor_dynamics()
             self.wheel_turning()
             self.random_navigation()
-            if plots == True:
+            if plotting == True:
                 self.plot_gradients()
         self.save_data(simulation)
         self.clean()
