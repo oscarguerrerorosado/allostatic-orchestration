@@ -25,9 +25,9 @@ This repository includes the source code for the publication (still in submissio
 - [ ] [allostractor_DynamicEnv_Inh.py](https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/blob/main/allostractor_DynamicEnv_Inh.py). Simulation script for study 3: Criticality-driven decision-reset.
 - [ ] [q-var.py] (https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/blob/main/q-var.py) script used to perform a parameter search in the attractor model.
 
-In the [analisys/] (https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/tree/main/analysis) folder, you can find the analysis scripts used to report the results in our publication.
+In the [analisys/](https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/tree/main/analysis) folder, you can find the analysis scripts used to report the results in our publication.
 
-Additionally, the folder [Sanchez Fibla et al. (2010) replication/] (https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/tree/main/Sanchez%20Fibla%20et%20al.%20(2010)%20replication) includes source code to replicate what, to our knowledge, is the [first computational model of allostatic orchestration] (https://www.worldscientific.com/doi/abs/10.1142/S0219525910002621)
+Additionally, the folder [Sanchez Fibla et al. (2010) replication/](https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/tree/main/Sanchez%20Fibla%20et%20al.%20(2010)%20replication) includes source code to replicate what, to our knowledge, is the [first computational model of allostatic orchestration](https://www.worldscientific.com/doi/abs/10.1142/S0219525910002621)
 
 
 ## Getting started
