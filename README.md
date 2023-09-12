@@ -18,7 +18,7 @@ dynamics while overcoming the limitations of previous models.
 
 ## Repository
 
-This repository includes the source code for the publication (still in submission).
+This repository includes the source code for the publication [Drive competition underlies effective allostatic orchestration](https://doi.org/10.3389/frobt.2022.1052998).
 - [ ] [attractor.py](https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/blob/main/attractor.py). It is the attractor model imported in the following simulation scripts.
 - [ ] [allostractor_StaticEnv.py](https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/blob/main/allostractor_StaticEnv.py). Simulation script for study 1: Open field test.
 - [ ] [allostractor_DynamicEnv.py](https://gitlab.com/OscarGuerreroRosado/allostatic-orchestration/-/blob/main/allostractor_DynamicEnv.py). Simulation script for study 2: Dynamic environment.
