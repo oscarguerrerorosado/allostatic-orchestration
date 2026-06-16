@@ -1,0 +1,4 @@
+data/
+Plots/
+__pycache__/
+*.pyc

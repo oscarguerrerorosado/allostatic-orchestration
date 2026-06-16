@@ -5,8 +5,9 @@ import numpy as np
 import random
 import math
 import csv
+import os
 
-plotting = False
+plotting = True
 Group_simulations=False
 episodes = 35000
 num_simulations=50
@@ -21,11 +22,7 @@ y_min=0
 x_max=arena_size
 y_max=arena_size
 
-
-thetaList = []
 theta = 90
-counter = 0
-lenght_counter = 0
 
 nav_noise = 5
 wheel_w = 15
@@ -48,7 +45,7 @@ Isec_attractor_list = []
 
 if plotting == True:
     plt.ion()
-    plt.style.use('seaborn')
+    plt.style.use('seaborn-v0_8')
     fig1, ax1 = plt.subplots(1, 2,figsize=(8,4))
     fig2, ax2 = plt.subplots(2, 1,figsize=(15,5))
     fig2.tight_layout(pad=2.0)
@@ -191,7 +188,7 @@ class Allostasis_2010():
         ax2[0].cla()
         ax2[0].grid(False)
         ax2[0].set_ylim(-0.1, 1.1)
-        ax2[0].set_title("Attractor Inputs")
+        ax2[0].set_title("Attractor Inputs (Homeostatic Errors)")
         ax2[0].plot(Isec_attractor_list, color='green', label='Security')
         ax2[0].plot(Iaro_attractor_list, color='red', label='Arousal')
         ax2[0].legend(loc="upper left")
@@ -352,7 +349,7 @@ class Allostasis_2010():
         self.wheel = -1 * ((self.hsign_arousal * self.adsign_arousal* self.total_force_arousal) + (self.hsign_security * self.adsign_security* self.total_force_security)) * (1/2)
 
     def random_navigation(self):
-        global theta, counter, avoidance
+        global theta
 
         theta_extra = 5
 
@@ -413,22 +410,34 @@ class Allostasis_2010():
     def save_data(self, simulation):
         global aVarousal_list, dVarousal_list, aVsecurity_list, dVsecurity_list
 
-        csv_namefile = '/home/roboticslab/Robotology/Repos/allostractor/data/StaticEnv/' + str(simulation+1) + '.csv'
+        output_dir = os.path.join('data', 'StaticEnv')
+        os.makedirs(output_dir, exist_ok=True)
+        csv_namefile = os.path.join(output_dir, str(simulation + 1) + '.csv')
         print(csv_namefile)
         with open(csv_namefile, mode='w') as csv_file:
             csv_writer = csv.DictWriter(csv_file, fieldnames=['Xposition', 'Yposition', 'aVarousal', 'dVarousal', 'aVsecurity', 'dVsecurity', 'Uarousal', 'Usecurity', 'TFarousal', 'TFsecurity'])
             csv_writer.writeheader()
             for i in range(episodes):
-                csv_writer.writerow({'Xposition': self.robot_x[i], 'Yposition': self.robot_y[i], 'aVarousal': aVarousal_list[i], 'dVarousal': dVarousal_list[i],
-                    'aVsecurity': aVsecurity_list[i], 'dVsecurity': dVsecurity_list[i], 'Uarousal': Uarousal_list[i], 'Usecurity': Usecurity_list[i],
-                    'TFarousal': TFarousal_list[i], 'TFsecurity': TFsecurity_list[i]})
+                csv_writer.writerow({
+                    'Xposition': self.robot_x[i],
+                    'Yposition': self.robot_y[i],
+                    'aVarousal': aVarousal_list[i],
+                    'dVarousal': dVarousal_list[i],
+                    'aVsecurity': aVsecurity_list[i],
+                    'dVsecurity': dVsecurity_list[i],
+                    'Uarousal': Uarousal_list[i],
+                    'Usecurity': Usecurity_list[i],
+                    'TFarousal': TFarousal_list[i],
+                    'TFsecurity': TFsecurity_list[i]
+                })
 
     def clean(self):
-        global aVarousal_list, dVarousal_list, aVsecurity_list, dVsecurity_list, Uarousal_list, Usecurity_list, TFarousal_list, TFsecurity_list
+        global aVarousal_list, dVarousal_list, aVsecurity_list, dVsecurity_list, Uarousal_list, Usecurity_list, TFarousal_list, TFsecurity_list, Iaro_attractor_list, Isec_attractor_list
+
         self.robot_x = [random.randint(10,190)]
         self.robot_y = [random.randint(10,190)]
-        security_intensity_list=[]
-        arousal_intensity_list=[]
+        self.aVhomeo_arousal = 1
+        self.aVhomeo_security = 1
         aVarousal_list = []
         dVarousal_list = []
         aVsecurity_list = []
@@ -437,9 +446,8 @@ class Allostasis_2010():
         Usecurity_list = []
         TFarousal_list = []
         TFsecurity_list = []
-
-        self.aVhomeo_arousal = 1
-        self.aVhomeo_security = 1
+        Iaro_attractor_list = []
+        Isec_attractor_list = []
 
 
 ########################### RUN SIMULATION ###########################

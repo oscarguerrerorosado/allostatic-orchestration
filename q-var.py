@@ -5,6 +5,7 @@ import numpy as np
 import random
 import math
 import csv
+import os
 
 plots = False
 Group_simulations=True
@@ -18,7 +19,6 @@ arenaX = [0,200]
 arenaY = [0,200]
 arena_limit = 6
 
-thetaList = []
 theta = 90
 
 nav_noise = 5
@@ -43,7 +43,7 @@ TFsecurity_list = []
 
 if plots == True:
     plt.ion()
-    plt.style.use('seaborn')
+    plt.style.use('seaborn-v0_8')
     fig1, ax1 = plt.subplots(1, 2,figsize=(8,4))
     fig2, ax2 = plt.subplots(2, 1,figsize=(15,5))
     fig2.tight_layout(pad=2.0)
@@ -176,8 +176,6 @@ class Allostasis_2010():
         arousal_maximum = 0
         security_minimum = 100
         security_maximum = 0
-        v_cnt = 0
-        h_cnt = 0
 
         #look for min and max values
         for i in range(len(security_intensity_list)):
@@ -435,18 +433,33 @@ class Allostasis_2010():
         global aVarousal_list, dVarousal_list, aVsecurity_list, dVsecurity_list, aroIntensity_list, secIntensity_list, TFarousal_list, TFsecurity_list
 
         if complex_gradient == True:
-            csv_namefile = '/home/roboticslab/Robotology/Repos/allostractor/data/cross_conditions/Q-Var_complex/' + foldername + str(simulation+1) + '.csv'
+            output_dir = os.path.join('data', 'Q-Var_complex', foldername)
         else:
-            csv_namefile = '/home/roboticslab/Robotology/Repos/allostractor/data/cross_conditions/Q-Var/' + foldername + str(simulation+1) + '.csv'
-        
+            output_dir = os.path.join('data', 'Q-Var', foldername)
+
+        os.makedirs(output_dir, exist_ok=True)
+        csv_namefile = os.path.join(output_dir, str(simulation + 1) + '.csv')
         print(csv_namefile)
+
         with open(csv_namefile, mode='w') as csv_file:
             csv_writer = csv.DictWriter(csv_file, fieldnames=['q', 'var', 'Xposition', 'Yposition', 'aVarousal', 'dVarousal', 'aVsecurity', 'dVsecurity', 'aroIntensity', 'secIntensity', 'TFarousal', 'TFsecurity'])
             csv_writer.writeheader()
             for i in range(episodes):
-                csv_writer.writerow({'q': allo.attractor.q, 'var': allo.attractor.var, 'Xposition': self.robot_x[i], 'Yposition': self.robot_y[i], 'aVarousal': aVarousal_list[i], 'dVarousal': dVarousal_list[i],
-                    'aVsecurity': aVsecurity_list[i], 'dVsecurity': dVsecurity_list[i], 'aroIntensity': aroIntensity_list[i], 'secIntensity': secIntensity_list[i],
-                    'TFarousal': TFarousal_list[i], 'TFsecurity': TFsecurity_list[i]})
+                csv_writer.writerow({
+                    'q': allo.attractor.q,
+                    'var': allo.attractor.var,
+                    'Xposition': self.robot_x[i],
+                    'Yposition': self.robot_y[i],
+                    'aVarousal': aVarousal_list[i],
+                    'dVarousal': dVarousal_list[i],
+                    'aVsecurity': aVsecurity_list[i],
+                    'dVsecurity': dVsecurity_list[i],
+                    'aroIntensity': aroIntensity_list[i],
+                    'secIntensity': secIntensity_list[i],
+                    'TFarousal': TFarousal_list[i],
+                    'TFsecurity': TFsecurity_list[i]
+                })
+
 
     def clean(self):
         global aVarousal_list, dVarousal_list, aVsecurity_list, dVsecurity_list, security_intensity_list, arousal_intensity_list, aroIntensity_list, secIntensity_list, TFarousal_list, TFsecurity_list
@@ -495,95 +508,17 @@ allo = Allostasis_2010()
 if __name__ == '__main__':
     try:
         if Group_simulations == True:
-            nq= 11
-            nvar= 11
+            q_values = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+            var_values = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 
-            for a in range(nq):
-                if a == 0:
-                    folderq = 'q00'
-                    allo.attractor.q = 0
-                if a == 1:
-                    folderq = 'q01'
-                    allo.attractor.q = .1
-                if a == 2:
-                    folderq = 'q02'
-                    allo.attractor.q = .2
-                if a == 3:
-                    folderq = 'q03'
-                    allo.attractor.q = .3
-                if a == 4:
-                    folderq = 'q04'
-                    allo.attractor.q = .4
-                if a == 5:
-                    folderq = 'q05'
-                    allo.attractor.q = .5
-                if a == 6:
-                    folderq = 'q06'
-                    allo.attractor.q = .6
-                if a == 7:
-                    folderq = 'q07'
-                    allo.attractor.q = .7
-                if a == 8:
-                    folderq = 'q08'
-                    allo.attractor.q = .8
-                if a == 9:
-                    folderq = 'q09'
-                    allo.attractor.q = .9
-                if a == 10:
-                    folderq = 'q10'
-                    allo.attractor.q = 1
-                
-
-                for b in range(nvar):
-                    if b == 0:
-                        foldervar = 'var0/'
-                        allo.attractor.var = 0
-                        foldername = folderq+foldervar
-                    if b == 1:
-                        foldervar = 'var10/'
-                        allo.attractor.var = 10
-                        foldername = folderq+foldervar
-                    if b == 2:
-                        foldervar = 'var20/'
-                        allo.attractor.var = 20
-                        foldername = folderq+foldervar
-                    if b == 3:
-                        foldervar = 'var30/'
-                        allo.attractor.var = 30
-                        foldername = folderq+foldervar
-                    if b == 4:
-                        foldervar = 'var40/'
-                        allo.attractor.var = 40
-                        foldername = folderq+foldervar
-                    if b == 5:
-                        foldervar = 'var50/'
-                        allo.attractor.var = 50
-                        foldername = folderq+foldervar
-                    if b == 6:
-                        foldervar = 'var60/'
-                        allo.attractor.var = 60
-                        foldername = folderq+foldervar
-                    if b == 7:
-                        foldervar = 'var70/'
-                        allo.attractor.var = 70
-                        foldername = folderq+foldervar
-                    if b == 8:
-                        foldervar = 'var80/'
-                        allo.attractor.var = 80
-                        foldername = folderq+foldervar
-                    if b == 9:
-                        foldervar = 'var90/'
-                        allo.attractor.var = 90
-                        foldername = folderq+foldervar
-                    if b == 10:
-                        foldervar = 'var100/'
-                        allo.attractor.var = 100
-                        foldername = folderq+foldervar
-
+            for q in q_values:
+                for var in var_values:
+                    allo.attractor.q = q
+                    allo.attractor.var = var
+                    foldername = f'q{int(q*10):02d}var{var}/'
 
                     for c in range(num_simulations):
                         allo.run(episodes, c)
-
         else:
             allo.run(episodes, 0)
 

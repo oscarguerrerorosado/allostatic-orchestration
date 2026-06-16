@@ -4,9 +4,10 @@ import numpy as np
 import random
 import math
 import csv
+import os
 
 
-plots = False
+plots = True
 Group_simulations=True
 episodes = 35000
 num_simulations=50
@@ -24,12 +25,7 @@ y_min=0
 x_max=200
 y_max=200
 
-
-thetaList = []
 theta = 90
-counter = 0
-lenght_counter = 0
-
 
 nav_noise = 5
 wheel_w = 15
@@ -59,7 +55,7 @@ aVsecurity_list = []
 dVsecurity_list = []
 
 plt.ion()
-plt.style.use('seaborn')
+plt.style.use('seaborn-v0_8')
 fig1, ax1 = plt.subplots(1, 2,figsize=(8,4))
 fig2, ax2 = plt.subplots(2, 1,figsize=(15,5))
 fig2.tight_layout(pad=2.0)
@@ -150,8 +146,6 @@ class Allostasis_2010():
         arousal_maximum = 0
         security_minimum = 100
         security_maximum = 0
-        v_cnt = 0
-        h_cnt = 0
 
         #look for min and max values
         for i in range(len(security_intensity_list)):
@@ -241,7 +235,7 @@ class Allostasis_2010():
 
 
     def security_av(self):
-        global dV_security, aVsecurity_list, dVsecurity_list, Usecurity_list
+        global dV_security, aVsecurity_list, dVsecurity_list
         self.q0_security, self.q1_security, self.q2_security, self.q3_security = 0,0,0,0
         for i in range(4):
             for j in range(3):
@@ -327,7 +321,7 @@ class Allostasis_2010():
         self.wheel = -1 * ((self.hsign_arousal * self.adsign_arousal* self.total_force_arousal) + (self.hsign_security * self.adsign_security* self.total_force_security)) * (1/2)
 
     def random_navigation(self):
-        global theta, counter, avoidance
+        global theta
 
         theta_extra = 5
 
@@ -381,23 +375,32 @@ class Allostasis_2010():
             self.robot_y.append(self.robot_y[-1])
 
     def save_data(self, current_simulation):
-        global simulation, aVarousal_list, dVarousal_list, aVsecurity_list, dVsecurity_list
+        global aVarousal_list, dVarousal_list, aVsecurity_list, dVsecurity_list
 
-        csv_namefile = '/home/roboticslab/Robotology/Repos/allostractor/data/2010Replication/2gradients/' + str(current_simulation+1) + '.csv'
+        output_dir = os.path.join('data', '2010Replication', '2gradients')
+        os.makedirs(output_dir, exist_ok=True)
+        csv_namefile = os.path.join(output_dir, str(current_simulation + 1) + '.csv')
         print(csv_namefile)
+
         with open(csv_namefile, mode='w') as csv_file:
             csv_writer = csv.DictWriter(csv_file, fieldnames=['Xposition', 'Yposition', 'aVarousal', 'dVarousal', 'aVsecurity', 'dVsecurity'])
             csv_writer.writeheader()
             for i in range(episodes):
-                csv_writer.writerow({'Xposition': self.robot_x[i], 'Yposition': self.robot_y[i], 'aVarousal': aVarousal_list[i], 'dVarousal': dVarousal_list[i],
-                    'aVsecurity': aVsecurity_list[i], 'dVsecurity': dVsecurity_list[i]})
+                csv_writer.writerow({
+                    'Xposition': self.robot_x[i],
+                    'Yposition': self.robot_y[i],
+                    'aVarousal': aVarousal_list[i],
+                    'dVarousal': dVarousal_list[i],
+                    'aVsecurity': aVsecurity_list[i],
+                    'dVsecurity': dVsecurity_list[i]
+                })
 
     def clean(self):
-        global aVarousal_list, dVarousal_list, aVsecurity_list, dVsecurity_list
+        global aVarousal_list, dVarousal_list, aVsecurity_list, dVsecurity_list, security_intensity_list, arousal_intensity_list
         self.robot_x = [random.randint(10,190)]
         self.robot_y = [random.randint(10,190)]
-        security_intensity_list=[]
-        arousal_intensity_list=[]
+        security_intensity_list = []
+        arousal_intensity_list = []
         aVarousal_list = []
         dVarousal_list = []
         aVsecurity_list = []

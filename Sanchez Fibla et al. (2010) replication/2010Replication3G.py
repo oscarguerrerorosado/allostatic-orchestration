@@ -4,17 +4,18 @@ import math
 import time
 import random
 import csv
+import os
 
 
 def decision(probability):
     return random.random() < probability
 
 
-Group_simulations=True
-plots_visualization = False
+Group_simulations=False
+# Set to True to enable real-time visualization (may require backend configuration)
+plots_visualization = True
 arousal_circular = False
 
-delay = 0.00 #Timestep velocity when plot visualization is false
 num_simulations = 50
 
 
@@ -32,8 +33,6 @@ y_max=400
 # Initial state in x, y and z
 robot_x=random.randint(10,390)
 robot_y=random.randint(10,390)
-
-robot_z = 0
 
 #orientation variability
 mu = 0 #mean
@@ -92,22 +91,19 @@ def kde_quartic(d,h):
         return P
 
 #-------------------AROUSAL GRADIENT-----------------
+step = 10
+bot_left_x = round(x_max / 5)
+bot_left_y = round(y_max / 5)
+bot_right_x = x_max - bot_left_x
+bot_right_y = bot_left_y
+mid_left_x = bot_left_x + step
+mid_left_y = round(y_max / 2)
+
 #POINT DATASET
 if arousal_circular == True:
     x=[x_max / 2]
     y=[y_max / 2]
 else:
-    step=10
-
-    bot_left_x=round(x_max/5)
-    bot_left_y=round(y_max/5)
-
-    bot_right_x=x_max-bot_left_x
-    bot_right_y=bot_left_y
-
-    mid_left_x=bot_left_x + step
-    mid_left_y=round(y_max/2)
-
     x=[]
     y=[]
     for i in range(25):
@@ -280,38 +276,39 @@ else:
     arousal_intensity = arousal_intensity_array
 
 
+if plots_visualization == True:
+    plt.ion()
 
 if Group_simulations == False: num_simulations = 1
 for i in range(num_simulations):
 
-    
-    #robot_x=random.randint(10,190)
-    #robot_y=random.randint(10,190)
+    robot_z = 0
+    robot_x = random.randint(10, 390)
+    robot_y = random.randint(10, 390)
 
     while timestep<num_episodes:
         timestep += 1
         
         if plots_visualization == True:
-            plt.figure(1, figsize=(16,5))
-
+            plt.clf()
+            fig = plt.figure(1, figsize=(16,5))
+            
             plot1 = plt.subplot(1,3,1)
             plot1.set_title('AROUSAL')
-            plt.plot(robot_x,robot_y,'ro')
-            plt.pcolormesh(x_mesh_arousal,y_mesh_arousal,arousal_intensity)
+            plot1.plot(robot_x, robot_y, 'ro')
+            plot1.pcolormesh(x_mesh_arousal, y_mesh_arousal, arousal_intensity)
 
             plot2 = plt.subplot(1,3,2)
             plot2.set_title('SECURITY')
-            plt.plot(robot_x,robot_y,'ro')
-            plt.pcolormesh(x_mesh_security,y_mesh_security,security_intensity)
+            plot2.plot(robot_x, robot_y, 'ro')
+            plot2.pcolormesh(x_mesh_security, y_mesh_security, security_intensity)
 
             plot3 = plt.subplot(1,3,3)
             plot3.set_title('FOOD')
-            plt.plot(robot_x,robot_y,'ro')
-            plt.pcolormesh(x_mesh_food,y_mesh_food,food_intensity)
+            plot3.plot(robot_x, robot_y, 'ro')
+            plot3.pcolormesh(x_mesh_food, y_mesh_food, food_intensity)
 
-            plt.draw()
-            plt.pause(.0001)
-            plt.clf()
+            plt.pause(0.0001)
 
 
         Xposition_list.append(robot_x)
@@ -564,18 +561,18 @@ for i in range(num_simulations):
 
 
 
-        csv_namefile = '/home/roboticslab/Robotology/Repos/allostractor/data/2010Replication/3gradients/' + str(i+1) + '.csv'
+        output_dir = os.path.join('data', '2010Replication', '3gradients')
+    os.makedirs(output_dir, exist_ok=True)
+    csv_namefile = os.path.join(output_dir, str(i + 1) + '.csv')
     print(csv_namefile)
-
-    timestep=0
+    timestep = 0
 
     with open(csv_namefile, mode='w') as csv_file:
-
         csv_writer = csv.DictWriter(csv_file, fieldnames=['Xposition', 'Yposition', 'aVarousal', 'dVarousal', 'aVsecurity', 'dVsecurity', 'aVfood', 'dVfood'])
         csv_writer.writeheader()
+        for j in range(len(Xposition_list)):
+            csv_writer.writerow({'Xposition': Xposition_list[j], 'Yposition': Yposition_list[j], 'aVarousal': aVarousal_list[j], 'dVarousal': dVarousal_list[j], 'aVsecurity': aVsecurity_list[j], 'dVsecurity': dVsecurity_list[j], 'aVfood': aVfood_list[j], 'dVfood': dVfood_list[j]})
 
-        for i in range (len(Xposition_list)):
-            csv_writer.writerow({'Xposition': Xposition_list[i], 'Yposition': Yposition_list[i], 'aVarousal': aVarousal_list[i], 'dVarousal': dVarousal_list[i], 'aVsecurity': aVsecurity_list[i], 'dVsecurity': dVsecurity_list[i], 'aVfood': aVfood_list[i], 'dVfood': dVfood_list[i]})
 
     Xposition_list = []
     Yposition_list = []

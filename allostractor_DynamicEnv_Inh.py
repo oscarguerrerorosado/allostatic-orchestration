@@ -4,14 +4,14 @@ import numpy as np
 import random
 import math
 import csv
+import os
 
 temperature = True
 thirst = True
 
-dynamicQ = True
 inh_condition = True
 
-plotting = False
+plotting = True
 Group_simulations=True
 
 
@@ -23,7 +23,6 @@ simulation = 0
 arena_size = 200
 arena_limit = 6
 
-thetaList = []
 theta = 90
 
 nav_noise = 10
@@ -50,23 +49,15 @@ TFthirst_list=[]
 Iatt_temperature_list=[]
 Iatt_thirst_list=[]
 
-attractorQ_list = []
-
 meanGrad_Temp = []
-
-
-plast_cnt_temp = 0
-plast_cnt_thirst = 0
 
 
 if plotting == True:
     plt.ion()
-    plt.style.use('seaborn')
+    plt.style.use('seaborn-v0_8')
     fig1, ax1 = plt.subplots(1, 2,figsize=(8,4))
-    fig2, ax2 = plt.subplots(2, 2,figsize=(16,5))
+    fig2, ax2 = plt.subplots(1, 2,figsize=(16,4))
     fig2.tight_layout(pad=2.0)
-
-
 
 
 class Allostractor():
@@ -205,28 +196,23 @@ class Allostractor():
         fig1.canvas.flush_events()
 
         #...........  ATTRACTOR DYNAMICS ...........
-        ax2[0,0].cla()
-        ax2[0,0].grid(False)
-        ax2[0,0].set_title("Mean Firing Rate")
-        ax2[0,0].set_ylim(-0.1, 1.2)
-        ax2[0,0].plot(TFtemperature_list, color='orange', label='Temperature')
-        ax2[0,0].plot(TFthirst_list, color='blue', label='Thirst')
-        ax2[0,0].legend(loc="upper left")
+        ax2[0].cla()
+        ax2[0].grid(False)
+        ax2[0].set_ylim(-0.1, 1.1)
+        ax2[0].set_title("Attractor Inputs (Homeostatic Errors)")
+        ax2[0].plot(Iatt_temperature_list, color='orange', label='Temperature')
+        ax2[0].plot(Iatt_thirst_list, color='blue', label='Thirst')
 
-        ax2[1,0].cla()
-        ax2[1,0].grid(False)
-        ax2[1,0].set_ylim(-0.1, 1.1)
-        ax2[1,0].set_title("Attractor Inputs")
-        ax2[1,0].plot(Iatt_temperature_list, color='orange', label='Temperature')
-        ax2[1,0].plot(Iatt_thirst_list, color='blue', label='Thirst')
+        ax2[1].cla()
+        ax2[1].grid(False)
+        ax2[1].set_title("Mean Firing Rate")
+        ax2[1].set_ylim(-0.1, 1.2)
+        ax2[1].plot(TFtemperature_list, color='orange', label='Temperature')
+        ax2[1].plot(TFthirst_list, color='blue', label='Thirst')
+        ax2[1].legend(loc="upper left")
 
+        
 
-        #...........  Q  ...........
-
-        ax2[0,1].cla()
-        ax2[0,1].set_title("Q value")
-        ax2[0,1].set_ylim(-0.1, 1.1)
-        ax2[0,1].plot(attractorQ_list, color='red')
 
 
         fig2.canvas.flush_events()
@@ -381,20 +367,6 @@ class Allostractor():
 
 ########################### ATTRACTOR DYNAMICS ###########################
 
-    def stress(self):
-
-        global dynamicQ
-        if dynamicQ == True:
-
-            dVs = [dV_temperature, dV_thirst]
-            aVs = [self.aVhomeo_temperature, self.aVhomeo_thirst]
-            mse = 0.25 + np.mean((np.array(dVs)-np.array(aVs))**2)
-
-            self.attractor.q = mse
-
-        attractorQ_list.append(self.attractor.q)
-
-
     def attractor_dynamics(self):
         global att_normal_factor
 
@@ -497,54 +469,55 @@ class Allostractor():
 ########################### SAVING DATA ###########################
         
     def save_data(self, current_simulation):
-        global dynamicQ, aVtemperature_list, aVthirst_list, Drive_temperature_list, Drive_thirst_list, TFtemperature_list, TFthirst_list, attractorQ_list, meanGrad_Temp
+        global aVtemperature_list, aVthirst_list, Drive_temperature_list, Drive_thirst_list, TFtemperature_list, TFthirst_list, meanGrad_Temp
 
-        if dynamicQ == True:
-            if inh_condition == True:
-                csv_namefile = '/home/roboticslab/Robotology/Repos/allostractor/data/dynamicEnv/dynamicQ_Inh/' + str(current_simulation+1) + '.csv'
-            else:
-                csv_namefile = '/home/roboticslab/Robotology/Repos/allostractor/data/dynamicEnv/dynamicQ_NoInh/' + str(current_simulation+1) + '.csv'
+        if inh_condition == True:
+            output_dir = os.path.join('data', 'DynamicEnv_Inh', 'Inhibition')
         else:
-            if inh_condition == True:
-                csv_namefile = '/home/roboticslab/Robotology/Repos/allostractor/data/dynamicEnv/staticQ_Inh/' + str(current_simulation+1) + '.csv'
-            else:
-                csv_namefile = '/home/roboticslab/Robotology/Repos/allostractor/data/dynamicEnv/staticQ_NoInh/' + str(current_simulation+1) + '.csv'
+            output_dir = os.path.join('data', 'DynamicEnv_Inh', 'NoInhibition')
+
+        os.makedirs(output_dir, exist_ok=True)
+        csv_namefile = os.path.join(output_dir, str(current_simulation + 1) + '.csv')
         print(csv_namefile)
-        
+
         with open(csv_namefile, mode='w') as csv_file:
-            csv_writer = csv.DictWriter(csv_file, fieldnames=['Xposition', 'Yposition', 'aVtemperature', 'aVthirst', 'DriveTemp', 'DriveThirst', 'TFtemperature', 'TFthirst', 'attractorQ', 'Grad_Temp'])
+            csv_writer = csv.DictWriter(csv_file, fieldnames=['Xposition', 'Yposition', 'aVtemperature', 'aVthirst', 'DriveTemp', 'DriveThirst', 'TFtemperature', 'TFthirst', 'Grad_Temp'])
             csv_writer.writeheader()
             for i in range(num_timesteps):
-                csv_writer.writerow({'Xposition': self.robot_x[i], 'Yposition': self.robot_y[i], 'aVtemperature': aVtemperature_list[i], 'aVthirst': aVthirst_list[i],
-                    'DriveTemp': Drive_temperature_list[i], 'DriveThirst': Drive_thirst_list[i], 'TFtemperature': TFtemperature_list[i], 'TFthirst': TFthirst_list[i],
-                    'attractorQ': attractorQ_list[i], 'Grad_Temp': meanGrad_Temp[i]})
+                csv_writer.writerow({
+                    'Xposition': self.robot_x[i],
+                    'Yposition': self.robot_y[i],
+                    'aVtemperature': aVtemperature_list[i],
+                    'aVthirst': aVthirst_list[i],
+                    'DriveTemp': Drive_temperature_list[i],
+                    'DriveThirst': Drive_thirst_list[i],
+                    'TFtemperature': TFtemperature_list[i],
+                    'TFthirst': TFthirst_list[i],
+                    'Grad_Temp': meanGrad_Temp[i]
+                })
 
     def clean(self):
-        global aVtemperature_list, aVthirst_list, Drive_temperature_list, Drive_thirst_list, TFtemperature_list, TFthirst_list, attractorQ_list, Iatt_temperature_list, Iatt_thirst_list
+        global aVtemperature_list, aVthirst_list, Drive_temperature_list, Drive_thirst_list, TFtemperature_list, TFthirst_list, Iatt_temperature_list, Iatt_thirst_list, meanGrad_Temp
+        
         self.robot_x = [random.randint(10,190)]
         self.robot_y = [random.randint(10,190)]
         self.gradient_position_float = 0
-
         self.aVhomeo_temperature = 1
         self.aVhomeo_thirst = 1
-
-        self.attractor.q = 0.5
-        self.attractor.we1 = 5
-        self.attractor.we2 = 5
-
+        self.inhibition_counter = 0
+        self.inhibition = False
+        self.decision_temp = False
+        self.decision_thirst = False
+        
         aVtemperature_list=[]
         aVthirst_list=[]
-
         Drive_temperature_list=[]
         Drive_thirst_list=[]
-
         TFtemperature_list=[]
         TFthirst_list=[]
-
         Iatt_temperature_list=[]
         Iatt_thirst_list=[]
-
-        attractorQ_list = []
+        meanGrad_Temp=[]
         
 
 
@@ -559,7 +532,6 @@ class Allostractor():
             self.adsign()
             self.hsign()
             self.homeostasis()
-            self.stress()
             self.attractor_dynamics()
             self.wheel_turning()
             self.random_navigation()

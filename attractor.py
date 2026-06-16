@@ -3,6 +3,15 @@ import numpy as np
 
 
 class Attractor(object):
+    """
+    Neural mass attractor model based on the Wilson-Cowan equations.
+    Models the competitive dynamics between two neural populations
+    representing opposing drives. The parameter q controls the balance
+    between mutual inhibition (q=1) and shared inhibition (q=0),
+    implementing the drive competition mechanism described in:
+    Guerrero Rosado et al., Frontiers in Robotics and AI, 2022.
+    https://doi.org/10.3389/frobt.2022.1052998
+    """
 
     def __init__(self):
 
